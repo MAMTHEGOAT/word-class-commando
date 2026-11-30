@@ -337,10 +337,34 @@ body.dx .wbtn.res-miss, body.dx .wbtn.res-part{background:var(--paper);
    content and the one column that is prose takes whatever it wants first.
    Three of the four columns are labels and none of them should ever break, so
    they say so. Sixth time opening the output has found what no suite could. */
-#batCert table.cert th[scope="row"],
-#batCert table.cert td:nth-child(3),
-#batCert table.cert td:nth-child(4){white-space:nowrap}
+
 #batCert .cfoot{margin:1.6em 0 0;color:#6a6448;font-size:.8rem}
+/* THE CERTIFICATE IS A CENTRED DOCUMENT, so the reading measure must not drag
+   its prose to the left (v1.9.29). v1.9.27 capped every `p` in a screen at
+   34em, which is right -- the summary sentence is the one line here long
+   enough to need it -- and the cap left the paragraph's BOX against the left
+   edge of the frame while the table beside it ran the full width, so the page
+   had two centre lines and the eye found both. */
+#batCert p{margin-left:auto;margin-right:auto}
+
+/* THE TABLE ON A PHONE IS NOT A TABLE (v1.9.29). Four columns inside 358px
+   gives the activity names about a hundred pixels and prints one word per
+   line, and that is the screen a pupil opens their certificate on. Stacked,
+   each row is a short labelled list and nothing wraps that should not. The
+   labels come from the cells' own `data-l`, so the header row and the stacked
+   labels are one source: a second copy of `Score` and `Mastered on` here is
+   the hand-written list this project has found stale six times. */
+@media(max-width:560px){
+  #batCert table.cert,#batCert table.cert tbody,#batCert table.cert tr,
+  #batCert table.cert th,#batCert table.cert td{display:block;width:auto;text-align:center}
+  #batCert table.cert thead{display:none}
+  #batCert table.cert tr{border-bottom:1px solid #e7dcb8;padding:.7em 0}
+  #batCert table.cert tr:last-child{border-bottom:none}
+  #batCert table.cert th,#batCert table.cert td{border:none;padding:.18em 0}
+  #batCert table.cert th[scope=row]{font-size:1.05rem}
+  #batCert table.cert td::before{content:attr(data-l) ": ";color:#8a6f2a;
+    font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+}
 @media print{
   /* THE PAGE IS WHITE, AND `html` IS HALF OF THE PAGE (v0.99). `body` alone was
      set white and `html` kept the app's near-black, so everything below the
@@ -361,13 +385,73 @@ body.dx .wbtn.res-miss, body.dx .wbtn.res-part{background:var(--paper);
   #dxRep h2{page-break-after:avoid}
   #dxRep table.rep,#dxRep ul{page-break-inside:avoid}
   #dxRep .foot{margin:2em 0 0;padding:.6em 0 0;background:none}
-  /* THE CERTIFICATE FILLS THE SHEET. It is the one thing this app produces
-     that gets pinned to a wall, and a document sitting in the top third of an
-     A4 page reads as a receipt. Centred in the page box rather than scaled up,
-     so nothing has to be guessed about the printer's margins. */
-  #batCert{border:none;padding:0;background:#fff}
-  #batCert .cfr{min-height:24cm;display:flex;flex-direction:column;
-    justify-content:center;page-break-inside:avoid}
+  /* THE CERTIFICATE FILLS THE SHEET, AND v1.9.29 MADE THAT TRUE.
+     The comment under this one has said `fills the sheet` since v0.99 and the
+     rule under it was `min-height:24cm` with nothing declaring the page box,
+     so the browser used its own default margin and the frame stopped 4cm short
+     of the bottom: a gold border round the top four fifths of an A4 sheet and a
+     white band under it, which is exactly the receipt the comment says not to
+     print. Michael, on being shown the first one that was ever rendered: make
+     it take up a full A4 page and look better.
+     The page box is DECLARED now, so the arithmetic is knowable instead of
+     guessed: 297mm of paper, 14mm of margin top and bottom, leaves 269mm, and
+     the frame is 265mm so a printer that rounds does not tip it onto a second
+     sheet. `certprinttest` renders it and refuses both halves -- a frame under
+     90% of the printable height, and a frame that would spill. */
+  @page{size:A4;margin:14mm}
+  /* AND THE BODY'S BOTTOM PADDING IS 96px OF PAPER (v1.9.29). `body` carries
+     `padding:0 0 96px` so the app's bottom bar never covers the last control,
+     and nothing reset it for print, so every printed page has carried 25mm of
+     empty flow under the content since v0.99. On the report it is invisible;
+     on a certificate sized to fill the sheet it is the 21mm that tipped the
+     frame onto a second page, with the gold border cut across the fold. The
+     arithmetic a page box makes knowable is only knowable if everything in the
+     flow is in it. */
+  body{padding:0}
+  #batCert{border:none;padding:0;background:#fff;font-size:12pt}
+  #batCert .cfr{min-height:265mm;padding:16mm 14mm;display:flex;
+    flex-direction:column;justify-content:flex-start;page-break-inside:avoid}
+
+  /* TYPE FOR PAPER. On screen the certificate sits in a 980px column among the
+     app's own furniture and 16px reads correctly. On A4 it is the only thing
+     on the page and the reader is standing in front of a wall, so the claim
+     and the name carry the document and everything else supports them. */
+  #batCert .cmark{width:92px;margin-bottom:.9em}
+  #batCert .ceye{font-size:.72rem;letter-spacing:.3em;margin-bottom:.9em}
+  #batCert h1{font-size:2.7rem;margin-bottom:.1em}
+  #batCert .cwho{font-size:2.1rem;margin:1.1em 0 .3em}
+  #batCert .csub{font-size:1.1rem;margin:.3em 0 0;line-height:1.7}
+  #batCert table.cert{font-size:1rem;width:100%}
+  /* The one column that is prose takes half the table, because the other three
+     are a part number, a score and a date and none of them may wrap (the rule
+     that keeps them whole is above). Left to itself the table gives every
+     column its content width and the activity names wrap to three lines beside
+     two columns of white space. */
+  #batCert table.cert td:nth-child(2){width:50%}
+  /* AND THE LABELS DO NOT BREAK, ON PAPER. This rule was written at v1.9.28
+     outside the print block, where it had no business being: on a 390px phone
+     `nowrap` on `30 November 2026` pushed the table past the screen edge and
+     a pupil's certificate ran off the side. A rule written for paper belongs
+     in the paper's stylesheet, and the phone gets the layout below instead. */
+  #batCert table.cert th[scope="row"],
+  #batCert table.cert td:nth-child(3),
+  #batCert table.cert td:nth-child(4){white-space:nowrap}
+  #batCert .cfoot{font-size:.9rem;margin:1.8em auto 0;max-width:34em}
+  #batCert .crank{padding-top:1.4em;font-size:1rem}
+
+  /* AND THE FREE SPACE IS DIVIDED RATHER THAN POOLED AT THE BOTTOM. One auto
+     margin above the logo and one above the rank: the first centres everything
+     from the logo to the summary in whatever room is left, and the second
+     pins the collection line to the bottom rule. Splitting it above the TABLE
+     instead was tried first and read as two holes, because the gap between the
+     claim and the evidence is not a place a reader expects one. */
+  #batCert .cmark{margin-top:auto}
+  #batCert .crank{margin-top:auto}
+
+  /* The app's reading measure (v1.9.27) governs prose a pupil reads on screen.
+     A certificate's lines are one phrase each and are centred, so the cap only
+     has work to do on the summary sentence, which keeps it above. */
+  #batCert p{max-width:none}
 }
 #dxTrack{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 #dxFill{height:100%;width:0;border-radius:3px;background:var(--ink);transition:width .25s}
@@ -7362,7 +7446,10 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.28", BANK_REV = 73;
+var APP = "wcc", VER = "v1.9.29", BANK_REV = 73;
+/* v1.9.29 does NOT bump it: no bank changed. The version is the certificate --
+   a declared page box, a frame that fills the sheet, type for paper, and the
+   phone layout for the table. */
 /* v1.9.28 does NOT bump it either: no bank changed. The version is a print fix
    on the certificate's table, a gate that renders it at A4, and the costing of
    the two skills that cannot be assessed. */
@@ -10083,9 +10170,9 @@ function batCertBody(dom){
        '<th scope="col">Mastered on</th></tr></thead><tbody>';
   for(i=0;i<rows.length;i++)
     h += '<tr><th scope="row">Part ' + rows[i].part + '</th>' +
-         '<td>' + esc(rows[i].what) + '</td>' +
-         '<td>' + rows[i].r + ' of ' + rows[i].n + '</td>' +
-         '<td>' + esc(dxWhen(rows[i].at)) + '</td></tr>';
+         '<td data-l="What it covered">' + esc(rows[i].what) + '</td>' +
+         '<td data-l="Score">' + rows[i].r + ' of ' + rows[i].n + '</td>' +
+         '<td data-l="Mastered on">' + esc(dxWhen(rows[i].at)) + '</td></tr>';
   h += '</tbody></table>';
   h += '<p class="cfoot">' + tr + ' of ' + tn + ' questions answered correctly across ' +
        rows.length + (rows.length === 1 ? ' part' : ' parts') +
