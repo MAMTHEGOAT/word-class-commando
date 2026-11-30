@@ -19,6 +19,29 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
   -webkit-text-size-adjust:100%}
 body{padding:0 0 96px}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px}
+/* THE MEASURE, AND IT IS NOT A DESKTOP RULE (v1.9.27).
+   The first draft of this put the cap inside the 1024px block with the rest of
+   the desktop work, and the three-width measurement refused it: at 820px, which
+   is a tablet held upright, the wrap is 760px and the Learn card's paragraphs
+   run 116 characters per line. The cap belongs at every width, because line
+   length is a fact about reading and not about a screen size.
+   Nothing changes on a phone, and the reason is arithmetic rather than a media
+   query: 34em is 544px and the content column on a 390px phone is 358px, so the
+   cap is inert there and cannot be broken by anybody editing a breakpoint.
+   Measured before: 128 characters per line on the activity menus' lead, 107 to
+   125 in the Learn cards, 112 to 115 in the comma rule cards, 103 in a round's
+   prompt. After: 73 at 1440, 62 at 820, 56 unchanged at 390. Comfortable is 45
+   to 75 and the usual cap is 80, which `widthtest.py` now refuses to exceed. */
+:root{--measure:34em}
+.screen p,.screen li,.screen .note,.mode-d{max-width:var(--measure)}
+/* `.mode-d` is in that list because it is a `span` the stylesheet makes a block,
+   and the three-width run found it at 104 characters on the splash after every
+   `p` in the app had been capped. It is named rather than hunted for, and the
+   NEXT one is caught by `widthtest.py` rather than by somebody remembering:
+   the gate reads every screen at three widths and refuses any text block over
+   80 characters per line, so a new prose carrier that misses this selector
+   fails the suite on the day it is written (v0.62, v1.2). */
+.pl,.epi{margin-left:auto;margin-right:auto}
 /* DESKTOP IS NOT A WIDE PHONE (v0.76). Michael, on a laptop: "the app now looks
    very unattractive on Desktop. It needs to be equally attractive on both." The
    app was drawn at 430px and the only thing that happened above that was more
@@ -34,6 +57,31 @@ body{padding:0 0 96px}
   .sent{font-size:1.4rem;padding:26px 22px}
   .paper{padding:22px 24px;font-size:1.04rem}
   .screen h2{font-size:1.9rem}
+
+  /* AND THE RULE ABOVE THIS BLOCK WAS APPLIED TO ONE ELEMENT (v1.9.27).
+     v0.76's own comment says prose line length is NOT widened with the wrap and
+     names `.pl` as capped at 34em. `.pl` has no max-width and never had one; the
+     only 34em in the stylesheet is on `.epi`, the splash epigraph. So the rule
+     was written, reasoned and enforced on one decorative line, which is this
+     project's commonest fault wearing a stylesheet (v1.0: a ruling in prose is
+     enforced nowhere).
+     Measured at 1440 before this block: the Learn card's paragraphs run 107 to
+     125 characters per line, the page lead on the activity menus 128, the comma
+     rule cards 112 to 115, a round's prompt up to 103. Comfortable is 45 to 75
+     and the usual cap is 80. On a phone the same paragraphs run 28 to 56, which
+     is why the app reads well there and not here. */
+  /* A MEASURE CAP ALONE WOULD EMPTY THE RIGHT HALF OF A READING CARD, so the
+     cards that come in lists flow in two columns instead, which is what the
+     activity menus have done since v0.76 and what makes the width useful rather
+     than merely narrower. The selector asks the DOM how many cards a container
+     holds rather than naming the containers: `#testCards`, `#crList`,
+     `#soapCards`, `#expCards` and whatever the next Learn page calls its own
+     list are all the same shape, and a list of ids here is the hand-written
+     list this project has found stale six times. Where `:has` is unsupported
+     the cards stay one column and the measure cap still applies, so the fall
+     back is the old layout rather than a broken one. */
+  div:has(> .paper + .paper),div:has(> .rulecard + .rulecard){column-count:2;column-gap:26px}
+  .paper,.rulecard{break-inside:avoid}
 }
 h1,h2,h3{font-weight:650;line-height:1.2;margin:0 0 12px}
 h1{font-size:1.9rem;letter-spacing:.02em}
@@ -595,6 +643,23 @@ button.yn{min-width:110px;font-size:1.05rem}
 .aa-ph{font-weight:700;display:block;margin-bottom:3px}
 .aa-m{margin:2px 0}
 .linkbtn{background:none;border:none;color:var(--brass);text-decoration:underline;padding:0;font:inherit;cursor:pointer}
+/* AND THE TAP TARGET INVARIANT HAD TWO CONTROLS BREAKING IT (v1.9.27).
+   SPEC invariant 6 is `tap targets at least 44px`, and `.cgap` above carries
+   the pattern that keeps it: the ink stays small and a transparent 44px
+   pseudo-element does the catching, with `invariant 6, audit A14` written
+   beside it. Nothing checked the rest of the app against it. The width gate,
+   written for line length, measured every button on every screen at 390px and
+   found `.linkbtn` at 21px in ten places (the link into each Learn page) and
+   the Copy code button at 36px. Ten versions of suites had never asked.
+   The link keeps the pattern that already exists rather than growing into a
+   button, so nothing moves on the page: the hit area is the link's own width
+   and 44px tall. `widthtest.py` reads the pseudo-element now, which it has to,
+   because a gate that measured only the box would call `.cgap` a fault and
+   fire on a sound control (v0.62). */
+.linkbtn{position:relative}
+.linkbtn::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:100%;min-width:44px;height:44px}
+.ref button{min-height:44px}
 .aa-stmt{background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 14px;margin:10px 0}
 .aa-phrase{font-size:1.15rem;font-weight:700;margin:8px 0}
 /* THE LANGUAGE TO BE READ, separated from the instruction that asks about it
@@ -7285,7 +7350,10 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.26", BANK_REV = 73;
+var APP = "wcc", VER = "v1.9.27", BANK_REV = 73;
+/* v1.9.27 does NOT bump it: no bank changed at all. The version is a stylesheet
+   measure, a two-column rule for reading cards, two tap targets brought up to
+   the invariant, and a gate. */
 /* v1.9.26 does NOT bump it, and the version edits 142 sites in the sentence bank,
    so the reasoning is worth stating. The vocabulary pass rewords sentences IN PLACE
    and every edit keeps the token's class: `hall` becomes `kitchen`, `chilly` becomes
