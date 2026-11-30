@@ -328,6 +328,18 @@ body.dx .wbtn.res-miss, body.dx .wbtn.res-part{background:var(--paper);
 #batCert table.cert thead th{border-bottom:2px solid #c9b072;font-size:.7rem;
   letter-spacing:.12em;text-transform:uppercase;color:#8a6f2a;font-weight:normal}
 #batCert table.cert tr:last-child th,#batCert table.cert tr:last-child td{border-bottom:none}
+/* AND THE PRINTED ONE WAS READ (v1.9.28). v0.99 rendered the REPORT to a PDF
+   and found the app's near-black `html` surviving into it; the certificate
+   carried the same print stylesheet, written blind, and no suite and no person
+   had rendered IT. Sat end to end and printed, the colours were right and the
+   table was not: `Part 1` broke over two lines, `52 of 52` broke after `of`,
+   and `30 November 2026` broke after the month, because every column sizes to
+   content and the one column that is prose takes whatever it wants first.
+   Three of the four columns are labels and none of them should ever break, so
+   they say so. Sixth time opening the output has found what no suite could. */
+#batCert table.cert th[scope="row"],
+#batCert table.cert td:nth-child(3),
+#batCert table.cert td:nth-child(4){white-space:nowrap}
 #batCert .cfoot{margin:1.6em 0 0;color:#6a6448;font-size:.8rem}
 @media print{
   /* THE PAGE IS WHITE, AND `html` IS HALF OF THE PAGE (v0.99). `body` alone was
@@ -7350,7 +7362,10 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.27", BANK_REV = 73;
+var APP = "wcc", VER = "v1.9.28", BANK_REV = 73;
+/* v1.9.28 does NOT bump it either: no bank changed. The version is a print fix
+   on the certificate's table, a gate that renders it at A4, and the costing of
+   the two skills that cannot be assessed. */
 /* v1.9.27 does NOT bump it: no bank changed at all. The version is a stylesheet
    measure, a two-column rule for reading cards, two tap targets brought up to
    the invariant, and a gate. */
