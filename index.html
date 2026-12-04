@@ -214,7 +214,11 @@ body.dx .lvl,
 body.dx .chips:not(.opts),
 body.dx .lbl.pick,
 body.dx .sub,
-body.dx h2{display:none !important}
+body.dx h2,
+body.dx [id$=Fb],
+body.dx #fb,
+body.dx [id$=Score],
+body.dx #score{display:none !important}
 
 /* THE SCOPE ON THAT BACK RULE IS LOAD-BEARING (v0.75). It read `body.dx .back`
    until now, and the diagnostic's own Stop control carries `class="back"` for
@@ -254,9 +258,60 @@ body.dx:not(.dxmark) .qchip.q-miss, body.dx:not(.dxmark) .qchip.q-neu{
    tells a pupil the answer in the two rounds that use the second one. */
 body.dx .opt.o-ok, body.dx .opt.o-bad{background:var(--paper);
   border-color:var(--line);color:var(--ink);text-decoration:none}
-body.dx .wbtn.res-ok, body.dx .wbtn.res-bad, body.dx .wbtn.res-neu,
-body.dx .wbtn.res-miss, body.dx .wbtn.res-part{background:var(--paper);
-  border-color:var(--line);border-style:solid;color:inherit}
+/* ---- AND THE REST OF THE VERDICT (v1.9.35) ----
+   This rule has neutralised the result COLOURS since v0.76 and that was taken
+   for the whole job for nine versions. It missed `text-decoration`, so a wrong
+   tap kept its strike-through; it names only `.wbtn`, so the shift round's
+   sides and the comma round's gaps, both registered as cells later, went on
+   marking themselves; and the tick glyph is a child span, which no colour rule
+   reaches (it is in DX_CHROME now).
+   Every round that becomes a battery cell inherits this screen, so the rule is
+   written over the result VOCABULARIES rather than over the rounds that use
+   them: `res-*` on a word, `o-*` on a block option, `q-*` on a chip, `s-*` on a
+   side, `g-*` on a gap. `dxruntest` sits every registered cell, answers it
+   wrong and refuses any visible verdict, so a sixth vocabulary cannot ship
+   unblinded (SPEC 155). */
+/* TWO DIFFERENT THINGS, AND ONLY ONE OF THEM IS BLANKED UNDER `dxmark`.
+
+   Michael asked for two opposite-looking things two months apart and both are
+   right, because they are about different halves of the marking:
+
+   v1.6 (2026-10-13): show a pupil WHICH OF THEIR OWN TAPS was wrong in the
+   find-them-all rounds, or they repeat one convention mistake on every
+   question in the cell. He did that five times out of five. `body.dxmark` is
+   that exception and it stands.
+
+   v1.9.35 (2026-12-04): "when students get an answer wrong in the certificate
+   mode, the right answer will show on the line before moving to the next
+   question ... with enough tries they can learn the correct answers and
+   brute-force it."
+
+   The separating line is WHOSE ANSWER the mark is about. A red cross on a word
+   the pupil tapped tells them about their own tap and teaches the convention.
+   A `-miss` mark is a tick on a word they did NOT tap: it is the answer key,
+   printed on the screen, and no amount of live-marking policy makes that
+   anything else. So `-miss` is blanked for the whole sitting, `dxmark` or not,
+   and everything else keeps v1.6's behaviour exactly.
+
+   The same test applied to the prose: the feedback list and the score name the
+   answer in words, so they are hidden for the whole sitting too (DX_CHROME). */
+body.dx .wbtn.res-miss{background:var(--paper) !important;
+  border-color:var(--line) !important;border-style:solid !important;
+  color:inherit !important;text-decoration:none !important}
+body.dx .wbtn.res-miss .tick{display:none}
+body.dx .cgap.g-miss{border-color:var(--line) !important;border-style:dashed !important;
+  background:transparent !important;color:inherit !important;
+  text-decoration:none !important}
+body.dx:not(.dxmark) .wbtn.res-ok, body.dx:not(.dxmark) .wbtn.res-bad,
+body.dx:not(.dxmark) .wbtn.res-neu, body.dx:not(.dxmark) .wbtn.res-part{
+  background:var(--paper);border-color:var(--line);border-style:solid;
+  color:inherit;text-decoration:none}
+body.dx:not(.dxmark) .wbtn .tick{display:none}
+body.dx:not(.dxmark) .side.s-ok, body.dx:not(.dxmark) .side.s-bad{
+  border-color:var(--line);background:transparent}
+body.dx:not(.dxmark) .cgap.g-ok, body.dx:not(.dxmark) .cgap.g-bad{
+  border-color:var(--line);border-style:dashed;background:transparent;
+  color:inherit;text-decoration:none}
 #dxBar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
 /* THE RECORD CARD (v0.98). Michael, 2026-10-11: the report screen should "look
    different from the general quiz modes". The quiz modes read on cream paper in a
@@ -1987,8 +2042,21 @@ details.aa-theory summary{cursor:pointer;font-weight:700}
     <button class="go" onclick="batCertSave()">Save a copy</button>
     <button class="go" onclick="window.print()">Print or save as PDF</button>
   </div>
-  <p class="dim small noprint">The copy is one file that opens in any browser and needs no
-     internet. Nothing is sent anywhere.</p>
+  <!-- SAY IT HERE, WHERE THE PUPIL CAN STILL ACT ON IT (v1.9.35). A pupil
+       reported in December 2026: "I got a certificate but then I lost it."
+       Nothing in the app had deleted it (storetest asserts that an issued
+       award survives a bank revision, a prune and a format upgrade). The
+       record is kept in ONE browser on ONE machine, so a pupil who sits this
+       on a school laptop and looks for it at home has two records and finds
+       the empty one.
+       The wall has said "kept on this device" since v0.99, which is true and
+       is in the wrong place: it is read AFTER the certificate has gone. The
+       moment that matters is this one, with the two buttons that make a
+       durable copy directly above the sentence. -->
+  <p class="dim small noprint"><b>Take a copy now.</b> This certificate is kept in this
+     browser on this computer, so if you use a different one, or the browser is
+     cleared, it will not be here. The copy is one file that opens in any browser
+     and needs no internet. Nothing is sent anywhere.</p>
 </section>
 
 <!-- =========================== VALIDATE =========================== -->
@@ -7458,7 +7526,7 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.34", BANK_REV = 77;
+var APP = "wcc", VER = "v1.9.35", BANK_REV = 77;
 /* v1.9.34 DOES bump it, to 77, the pruner's case again and larger: thirty-six
    sentences leave practice for the register (twelve more for *Click the word*,
    twenty-four for *Click all the words*), and a registered item is lifted out
@@ -8846,6 +8914,57 @@ function dxChrome(){
 /* Every scored round already calls chRecord when an answer is committed, so
    the runner needs no hook in any round. Which is the point: a round added
    next year is in the assessment the moment it is in the register. */
+/* ---- A SITTING MARKS NOTHING, AND NOT ONLY ON SCREEN (v1.9.35) ----
+   The stylesheet neutralises the verdict so a pupil never sees one, and that
+   is the half that stops the flash: `body.dx` is set before the round draws.
+   This is the other half. A rule that only HIDES leaves the answer sitting in
+   the page, where the class on a word still says which word was right, and the
+   feedback paragraph still spells it out; for an instrument that issues a
+   certificate, "you would have to open the developer tools" is not a property
+   worth resting on.
+
+   So the verdict is removed rather than covered, from the screen that is open,
+   immediately after the round has recorded it. One place, after the round has
+   had its say, which is where a dispatcher does the mode's own work (v0.98.3):
+   every round reaches this function by construction, so a round authored next
+   year is blinded without being told about it.
+
+   It reads the vocabularies rather than the rounds, for the same reason the
+   stylesheet does. The feedback and score elements are matched on the two
+   naming shapes all fifty-one of them follow. */
+/* THE ANSWER KEY COMES OUT OF THE DOM, NOT JUST OUT OF SIGHT (v1.9.35).
+
+   The CSS above neutralises the `-miss` marks for the whole sitting. This
+   removes them, which is a different guarantee: hidden text is still in the
+   page, so it is still reachable by Select All, by Reader mode, by a screen
+   reader, and by any pupil who presses F12 once. A certificate a pupil can
+   brute-force with devtools is not worth printing.
+
+   SCOPED TO `-miss` AND THE FEEDBACK, deliberately. `res-ok`, `res-bad` and
+   `res-neu` are the pupil's own taps and Michael asked for those in the
+   find-them-all rounds at v1.6; stripping them here would undo that ruling
+   silently, which the first draft of this function did. What goes is the mark
+   on the words they did NOT tap, and the tick that sits beside it. */
+function dxBlind(){
+  var s = document.querySelector(".screen.on"), i, j, n, ns, cls, t;
+  if(!s) return;
+  /* the teaching prose and the running score: these name the answer in words,
+     so they go in every round, live-marked or not */
+  ns = s.querySelectorAll("[id$=Fb], #fb, [id$=Score], #score");
+  for(i=0;i<ns.length;i++) ns[i].innerHTML = "";
+  /* the answer key: a mark on something the pupil did not choose */
+  ns = s.querySelectorAll("[class*='-miss']");
+  for(i=0;i<ns.length;i++){
+    n = ns[i];
+    cls = (typeof n.className === "string") ? n.className : "";
+    if(!/(^|\s)[a-z]+-miss(\s|$)/.test(cls)) continue;
+    t = n.querySelectorAll(".tick");
+    for(j=0;j<t.length;j++) if(t[j].parentNode) t[j].parentNode.removeChild(t[j]);
+    n.className = cls.split(/\s+/).filter(function(c){
+      return !/^[a-z]+-miss$/.test(c); }).join(" ");
+  }
+}
+
 function dxRecord(ok, outcome, detail){
   if(!DX.on || !DX.q) return;
   var q = DX.q, secs = (nowMs() - DX.t0) / 1000;
@@ -8868,6 +8987,7 @@ function dxRecord(ok, outcome, detail){
     rec.lvls[q.l].n++; rec.lvls[q.l].r += ok ? 1 : 0;
   }
   dxSave(DX.sit);
+  dxBlind();
   DX.i++;
   /* A short pause, so a pupil sees their own tap land before the screen
      changes. Long enough to feel deliberate, short enough that nobody
@@ -9179,6 +9299,40 @@ function batPassed(sit){
   for(i=0;i<cells.length;i++)
     if(cells[i].n < BAT_BAND || cells[i].r / cells[i].n < BAT_PASS) ok = false;
   return ok;
+}
+
+/* HOW FAR OFF, and it is derived from batPassed's own rule rather than from a
+   second copy of it (Michael, 2026-12-04: "it would be very helpful if
+   students could be told how many points they are off achieving a
+   certificate").
+
+   Until this version a pupil who missed was told WHICH activities were weak
+   and never BY HOW MUCH, so "nearly there" and "nowhere near" looked identical
+   on the page and a pupil one answer short had no way to know it. That is the
+   v0.98 test for a line on a pupil-facing page -- does this change what the
+   pupil does next -- answered the wrong way for a year.
+
+   One value, two readings (v0.98): `batPassed` asks whether every sub-skill
+   cleared BAT_PASS and this asks what each one is short by, so the number on
+   the page and the verdict above it cannot disagree. A cell that is short of
+   QUESTIONS rather than of right answers is its own case, because telling a
+   pupil to get two more right in a round that only asked them two is the app
+   not reading its own screen. */
+function batGapRows(sit){
+  var cells = sit.cells || [], out = [], i, c, need;
+  for(i=0;i<cells.length;i++){
+    c = cells[i];
+    if(!c || !c.n) continue;
+    if(c.n < BAT_BAND){ out.push({ cell:c.cell, thin:true, n:c.n }); continue; }
+    /* the smallest number of right answers that clears the line. Counted up
+       rather than computed with Math.ceil, because 0.6 * 5 is 3.0000000000000004
+       in this language and a pupil would be told they need four. */
+    need = 0;
+    while(need / c.n < BAT_PASS) need++;
+    if(c.r < need) out.push({ cell:c.cell, short:need - c.r, r:c.r, n:c.n });
+  }
+  out.sort(function(a, b){ return (b.short || 0) - (a.short || 0); });
+  return out;
 }
 
 /* THE PLAN. A cell's questions are a MINI-LADDER: one at each level the
@@ -9665,9 +9819,21 @@ function dxSuggest(cell, s){
    Michael's complaint was about. */
 function dxWeakCells(cells){
   var ks = [], k;
-  for(k in cells) if(cells[k].n >= DX_THIN && cells[k].r / cells[k].n < 0.60) ks.push(k);
+  /* BAT_PASS, not a second 0.60: a cell below the line a part is passed on is
+     exactly the cell to practise, and two copies of one number are two chances
+     to disagree (v0.98). */
+  for(k in cells) if(cells[k].n >= DX_THIN && cells[k].r / cells[k].n < BAT_PASS) ks.push(k);
   ks.sort(function(a, b){ return (cells[a].r / cells[a].n) - (cells[b].r / cells[b].n); });
   return ks;
+}
+/* The gap in words. Separate from batGapRows because the arithmetic belongs
+   with the rule it comes from and the wording belongs with the page. */
+function dxGapSay(g){
+  if(!g) return "";
+  if(g.thin) return ' &middot; only ' + g.n +
+    (g.n === 1 ? ' question was' : ' questions were') + ' asked here, so sit it again';
+  return ' &middot; <b>' + g.short +
+    (g.short === 1 ? ' more right answer' : ' more right answers') + '</b> needed';
 }
 function dxStrongCells(cells){
   var ks = [], k;
@@ -9776,16 +9942,38 @@ function dxReportBody(sit){
   }
   h += '</tbody></table>';
 
-  if(!sit.pass && weak.length){
-    h += '<h2>What to practise</h2><ul>';
-    for(i=0;i<weak.length;i++){
-      sug = dxSuggest(weak[i], cells[weak[i]]);
-      if(sug)
+  /* WHAT TO PRACTISE, AND HOW FAR OFF EACH ONE IS (v1.9.35).
+     Michael, 2026-12-04: "it would be very helpful if students could be told
+     how many points they are off achieving a certificate." The gap goes on
+     THIS list rather than in a section of its own, because the number and the
+     thing to do about it are one thought, and because the report is a page he
+     has already had description taken off once (v0.98).
+     The gaps are read from `batGapRows`, which derives them from batPassed's
+     own rule, so the number here cannot disagree with the verdict above it. */
+  if(!sit.pass){
+    var gaps = batGapRows(sit), gby = {}, gi, seen2 = {};
+    for(gi=0;gi<gaps.length;gi++) gby[gaps[gi].cell] = gaps[gi];
+    if(weak.length || gaps.length){
+      h += '<h2>What to practise</h2><ul>';
+      for(i=0;i<weak.length;i++){
+        sug = dxSuggest(weak[i], cells[weak[i]]);
+        if(!sug) continue;
+        seen2[weak[i]] = 1;
         h += '<li><b>' + esc(sug.label) + '</b>' +
              (sug.lvlName ? ' at ' + esc(sug.lvlName) : '') +
-             ' &middot; <b>' + esc(sug.code) + '</b></li>';
+             ' &middot; <b>' + esc(sug.code) + '</b>' +
+             dxGapSay(gby[weak[i]]) + '</li>';
+      }
+      /* A cell that is short of QUESTIONS is not on the weak list at all, so
+         without this a pupil can be held back by a round the page never
+         mentions. */
+      for(gi=0;gi<gaps.length;gi++){
+        if(seen2[gaps[gi].cell]) continue;
+        h += '<li><b>' + esc(dxCellName(gaps[gi].cell)) + '</b>' +
+             dxGapSay(gaps[gi]) + '</li>';
+      }
+      h += '</ul>';
     }
-    h += '</ul>';
   }
 
   /* THE REASONS, HELD BACK FROM THE SITTING AND PRINTED HERE (v1.6).
@@ -13459,15 +13647,77 @@ function openDomain(id){
      point at, and it is absent rather than disabled where the skill has no
      questions registered yet: a button that explains why it does nothing is
      still a button a pupil presses. */
+  /* IT SAYS WHAT IT IS FOR (v1.9.35). Michael, 2026-12-04: "I would like this
+     to more clearly state that it yields certificates." It said "Check what
+     you know" and described the report, so the one thing a pupil can WIN here
+     was named nowhere on the screen that starts it.
+
+     He also asked whether the certificate modes should be a third menu beside
+     Practise and Challenge. They should not, and the reason is already ruled:
+     v0.97 removed the third splash card because "which skill?" is a question
+     the pupil has answered by the time they are standing in front of a skill,
+     which is exactly where this block is. What was missing was not a menu, it
+     was the word certificate. The place that IS about all the skills at once
+     is the record strip on the front page, and that is the door to the
+     collection (SPEC 113.4a).
+
+     The state is read from `batWallRows` rather than recomputed, so this block
+     and the wall cannot tell a pupil two different things about one skill. */
   var bc = batCells(id);
-  if(bc.length)
-    h += '<div class="group assess-group"><h3>Check what you know</h3>' +
-         '<p class="why">About ten minutes of questions across ' +
-         (bc.length === 1 ? 'this skill' : bc.length + ' different parts of this skill') +
-         ', with no score and nothing marked until the end. The report at the end says ' +
-         'which parts to practise next.</p>' +
-         '<button class="menu-btn" onclick="batOpen(\'' + id + '\')">Check what you know' +
-         '<span class="sub">Not a game and not marked against anybody else</span></button></div>';
+  if(bc.length){
+    var wrs = batWallRows(), wr = null, wi, aTitle, aWhy, aLbl, aSub;
+    for(wi=0;wi<wrs.length;wi++) if(wrs[wi].dom === id) wr = wrs[wi];
+    var spread = (bc.length === 1 ? 'this skill'
+                                  : bc.length + ' different parts of this skill');
+    if(wr && wr.state === "done"){
+      aTitle = 'Your certificate';
+      aWhy = 'You have mastered every part of this skill and the certificate is yours to ' +
+             'keep. Nothing you have earned is ever taken away.' +
+             (wr.more ? ' There is new ground in this one since you earned it.' : '');
+      aLbl = 'See your certificate';
+      aSub = 'Print it or save it as a PDF';
+      h += '<div class="group assess-group"><h3>' + aTitle + '</h3>' +
+           '<p class="why">' + aWhy + '</p>' +
+           '<button class="menu-btn" onclick="batCert(\'' + id + '\')">' + aLbl +
+           '<span class="sub">' + aSub + '</span></button>' +
+           (wr.more ? '<button class="menu-btn" onclick="batOpen(\'' + id + '\')">' +
+                      'Carry the new part<span class="sub">The certificate you hold ' +
+                      'stays yours either way</span></button>' : '') +
+           '</div>';
+    } else if(wr && wr.state === "blocked"){
+      /* No certificate is coming and the pupil is told so here rather than
+         after ten minutes of questions. The sitting is still worth doing and
+         the page says that too, because saying only one of the two would be a
+         lie by omission either way. */
+      h += '<div class="group assess-group"><h3>Check what you know</h3>' +
+           '<p class="why">About ten minutes of questions across ' + spread +
+           ', with no score and nothing marked until the end. There is no ' +
+           'certificate for this skill yet, because <b>' + esc(wr.cell) + '</b> ' +
+           esc(DX_UNCERT_SAY) + '. The report still says which parts to ' +
+           'practise next.</p>' +
+           '<button class="menu-btn" onclick="batOpen(\'' + id + '\')">Check what you know' +
+           '<span class="sub">Not a game and not marked against anybody else</span></button>' +
+           '</div>';
+    } else {
+      h += '<div class="group assess-group"><h3>Earn your certificate</h3>' +
+           '<p class="why">Master every part of this skill and you earn the <b>' +
+           esc(dxDomainTitle(id)) + '</b> certificate, which you can print or save. ' +
+           'About ten minutes of questions across ' + spread +
+           ', with no score and nothing marked until the end. The report at the end ' +
+           'says which parts to practise next' +
+           (wr && wr.state === "waiting" ? ', and this skill is waiting on questions ' +
+              'for ' + wr.left + (wr.left === 1 ? ' activity' : ' activities') +
+              ' before the certificate can be earned' : '') + '.</p>' +
+           '<button class="menu-btn" onclick="batOpen(\'' + id + '\')">' +
+           (wr && wr.state === "part" ? 'Carry on: part ' + (wr.next + 1) + ' of ' + wr.parts
+                                      : 'Start') +
+           '<span class="sub">' +
+           (wr && wr.state === "part"
+              ? wr.done + ' of ' + wr.parts + ' parts mastered so far'
+              : 'Not a game and not marked against anybody else') +
+           '</span></button></div>';
+    }
+  }
   el("domGroups").innerHTML = h;
   /* WHICH MARK IS ON, AND HOW TO CHANGE IT (v0.76). This used to be a chip row
      prepended into `#domGroups`, which is a three-column grid, so each piece of
