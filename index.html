@@ -360,7 +360,81 @@ body.dx:not(.dxmark) .cgap.g-ok, body.dx:not(.dxmark) .cgap.g-bad{
    invitation, and this one has to survive a school printer in black and white
    and then a wall. The LOGO is the graphic; the frame holds it. */
 #batCert .cfr{border:2px solid #c9b072;border-radius:3px;padding:26px 22px;
+  position:relative}
+
+/* ---- THE FOUR BANDS (v1.9.36, SPEC 159) ----
+   Michael asked for certificates that get more ornate the higher the band,
+   "similar to ranks in video games". The constraint the original frame was
+   written under still governs every one of them: this has to survive a school
+   printer IN BLACK AND WHITE and then a wall, so the ladder is built out of
+   RULES AND SPACE rather than colour or artwork. Each band adds one device to
+   the one below it, so the progression is legible side by side, and every
+   device is a border or a box-shadow, which means four bands cost no bytes,
+   no images and nothing to download.
+
+     Developing   a single rule
+     Secure       + the inset second rule (the frame every certificate had)
+     Expected     + corner brackets, and a heavier outer rule
+     Mastery      + a third rule and a ruled seal
+
+   The BAND NAMES are Michael's own, and they are the app's level names on
+   purpose: a sitting serves one question at each level of a cell, so a band is
+   a statement across the whole ladder rather than at one rung (SPEC 159). */
+#batCert .cfr-developing{border-width:1px;box-shadow:none}
+#batCert .cfr-secure{border-width:2px;
   box-shadow:inset 0 0 0 5px #fffdf5, inset 0 0 0 6px #e0d2a6}
+#batCert .cfr-expected{border-width:3px;
+  box-shadow:inset 0 0 0 4px #fffdf5, inset 0 0 0 5px #c9b072,
+             inset 0 0 0 8px #fffdf5, inset 0 0 0 9px #e0d2a6}
+#batCert .cfr-mastery{border-width:5px;padding:30px 26px;
+  box-shadow:inset 0 0 0 3px #fffdf5, inset 0 0 0 5px #c9b072,
+             inset 0 0 0 8px #fffdf5, inset 0 0 0 9px #c9b072,
+             inset 0 0 0 13px #fffdf5, inset 0 0 0 14px #e0d2a6}
+/* The corner brackets. Two borders on an empty span is an L; four spans placed
+   by their own position make the set. Hidden at the two lower bands rather
+   than not emitted, so the document's STRUCTURE does not change with the
+   band. */
+#batCert .corn{display:none;position:absolute;width:26px;height:26px;
+  border:2px solid #c9b072}
+#batCert .cfr-expected .corn,#batCert .cfr-mastery .corn{display:block}
+#batCert .corn-tl{top:11px;left:11px;border-right:0;border-bottom:0}
+#batCert .corn-tr{top:11px;right:11px;border-left:0;border-bottom:0}
+#batCert .corn-bl{bottom:11px;left:11px;border-right:0;border-top:0}
+#batCert .corn-br{bottom:11px;right:11px;border-left:0;border-top:0}
+#batCert .cfr-mastery .corn{width:38px;height:38px;border-width:3px;
+  box-shadow:inset 0 0 0 2px #fffdf5, inset 0 0 0 3px #e0d2a6}
+#batCert .cfr-mastery .corn-tl{top:17px;left:17px}
+#batCert .cfr-mastery .corn-tr{top:17px;right:17px}
+#batCert .cfr-mastery .corn-bl{bottom:17px;left:17px}
+#batCert .cfr-mastery .corn-br{bottom:17px;right:17px}
+
+/* THE SEAL IS WHERE THE BAND LIVES, so it carries most of the ladder: it is
+   the one thing on the page that differs between two pupils who both mastered
+   this skill, and the first draft made it a small box the eye walked past.
+   It grows, gains rules and gains weight with the band, and it always carries
+   the NUMBER it was computed from, because a grade printed without its
+   evidence is the thing this project refused to do when it declined to grade
+   at all (SPEC 159). */
+#batCert .cseal{display:inline-block;margin:.5em auto 0;padding:.55em 1.4em .6em;
+  text-align:center;line-height:1.3}
+#batCert .cfr-developing .cseal{border-bottom:1px solid #c9b072;
+  border-top:1px solid #c9b072;padding-left:2.2em;padding-right:2.2em}
+#batCert .cfr-secure .cseal{border:1px solid #c9b072;border-radius:2px}
+#batCert .cfr-expected .cseal{border:2px solid #c9b072;border-radius:2px;
+  box-shadow:inset 0 0 0 3px #fffdf5, inset 0 0 0 4px #e0d2a6;
+  padding:.7em 1.7em .75em}
+#batCert .cfr-mastery .cseal{border:3px solid #c9b072;border-radius:2px;
+  box-shadow:inset 0 0 0 3px #fffdf5, inset 0 0 0 5px #c9b072,
+             inset 0 0 0 8px #fffdf5, inset 0 0 0 9px #e0d2a6;
+  padding:.95em 2.1em 1em}
+#batCert .cseal-k{display:block;font-size:.6rem;letter-spacing:.22em;
+  text-transform:uppercase;color:#8a6f2a}
+#batCert .cseal-n{display:block;letter-spacing:.14em;text-transform:uppercase;
+  color:#5b4a16;margin:.14em 0 .1em;font-size:1.25rem;line-height:1.15}
+#batCert .cfr-expected .cseal-n{font-size:1.55rem}
+#batCert .cfr-mastery .cseal-n{font-size:1.95rem;letter-spacing:.2em}
+#batCert .cseal-p{display:block;font-size:.7rem;color:#6a6448;
+  letter-spacing:.06em}
 /* The app's mark is drawn light, because every other place it appears is on
    the near-black chrome. On cream it disappears, so it is flattened to a
    silhouette here rather than carried as a second embedded image. It also
@@ -7526,7 +7600,7 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.35", BANK_REV = 77;
+var APP = "wcc", VER = "v1.9.36", BANK_REV = 77;
 /* v1.9.34 DOES bump it, to 77, the pruner's case again and larger: thirty-six
    sentences leave practice for the register (twelve more for *Click the word*,
    twenty-four for *Click all the words*), and a registered item is lifted out
@@ -9034,7 +9108,15 @@ function dxFinish(done){
     /* The award is issued HERE, on the sitting that completes a skill, not when
        the certificate is opened: a pupil who closes the tab has still earned it
        (SPEC 113.4). */
-    if(DX.sit.pass) batEarn(DX.sit.skill);
+    if(DX.sit.pass){
+      /* Issue if this is the sitting that completed the skill, and otherwise
+         let a pupil who already holds it raise their band by doing better.
+         The order matters only in that a freshly issued award cannot also be
+         an upgrade, which `batUpgrade` establishes by finding nothing better
+         than the rows it was just issued from. */
+      batEarn(DX.sit.skill);
+      DX.sit.bandUp = batUpgrade(DX.sit);
+    }
   }
   var n = DX.sit ? DX.sit.rows.length : 0;
   /* A finished sitting goes straight to its report. An abandoned one does not
@@ -9442,6 +9524,97 @@ function batAward(dom){
   return null;
 }
 
+/* ------------------------------------------- THE BAND (v1.9.36, SPEC 159)
+
+   Michael, 2026-12-04: "It might be better to instead have certificates for
+   different mastery ranks ... and making each certificate visually distinct,
+   similar to ranks in video games and so on. Basically the higher level, the
+   more fancy and ornate the certificate should be." Offered the alternative of
+   escalating by collection rank, he chose banding by score within the skill,
+   and then settled the objection to the names himself: they should say the
+   level of proficiency even though the app uses the same words for its
+   question levels.
+
+   HE IS RIGHT ABOUT THAT AND THE REASON IS IN `batPlan`. A pupil does not sit
+   this at a level. A cell's questions are a mini-ladder, one at each level the
+   cell has, so every sitting climbs all four. "Secure" on a certificate
+   therefore means secure ACROSS the ladder rather than at one rung of it, and
+   the collision the app's level names would otherwise cause does not arise.
+
+   WHAT THE BAND IS COMPUTED FROM, and this is the whole of what keeps it
+   honest. Three cells in the app are declared answerable above their ceiling,
+   so a grade that introduced new evidence would be partly grading cue-spotting
+   (SPEC 159). The band introduces none: it is the total of the `r of n` the
+   award already froze and already prints on the face of the document. It
+   restates what is there rather than claiming anything finer.
+
+   AND THE FLOOR IS STILL MASTERY. The certificate is issued only when every
+   sub-skill of every part cleared BAT_PASS, so the lowest band is "mastered
+   the whole skill, between 60 and 69 per cent of it right" and not a
+   participation award. No pupil takes home a page saying they are not good at
+   this yet, which is the one outcome a four-band ladder could have produced. */
+var BAT_BANDS = [
+  { key:"developing", name:"Developing", min:0.00 },
+  { key:"secure",     name:"Secure",     min:0.70 },
+  { key:"expected",   name:"Expected",   min:0.80 },
+  { key:"mastery",    name:"Mastery",    min:0.90 }
+];
+
+/* The total across the parts, which is the number already on the document. */
+function batTotal(rows){
+  var i, n = 0, r = 0;
+  for(i=0;i<(rows || []).length;i++){ n += rows[i].n || 0; r += rows[i].r || 0; }
+  return { n:n, r:r, p:(n ? r / n : 0) };
+}
+
+function batBandIdx(rows){
+  var p = batTotal(rows).p, i, out = 0;
+  for(i=0;i<BAT_BANDS.length;i++) if(p >= BAT_BANDS[i].min) out = i;
+  return out;
+}
+function batBandName(i){
+  return (BAT_BANDS[i] || BAT_BANDS[0]).name;
+}
+function batBandKey(i){
+  return (BAT_BANDS[i] || BAT_BANDS[0]).key;
+}
+
+/* THE BAND MAY RISE AND MAY NEVER FALL (SPEC 113.4a).
+
+   A band a pupil can lose is a certificate the app takes back, and "nothing
+   earned is ever revoked" is not a rule if it only holds while nothing
+   changes. So a re-sit that does better REPLACES that part's frozen row and a
+   re-sit that does worse changes nothing at all, which is also the only
+   arrangement that makes sitting it again worth doing.
+
+   `at` is untouched by any of this. The date on the face of the document is
+   the day the skill was mastered, and improving the evidence behind a claim
+   does not move the day the claim became true. The per-part dates in the table
+   DO move with their rows, because each one is the date of the evidence
+   printed beside it.
+
+   Returns true when something changed, so the caller knows whether to tell
+   the pupil. */
+function batUpgrade(sit){
+  var aw = sit && sit.skill ? batAward(sit.skill) : null, i, rows, was, now, cur, better = false;
+  if(!aw || !sit.pass || !Array.isArray(aw.parts)) return false;
+  rows = batCertRows(sit.skill);
+  if(!rows || rows.length !== aw.parts.length) return false;   /* the skill was re-cut */
+  was = batBandIdx(aw.parts);
+  for(i=0;i<rows.length;i++){
+    cur = aw.parts[i];
+    if(!cur || !rows[i] || !rows[i].n || !cur.n) continue;
+    if(rows[i].r / rows[i].n > cur.r / cur.n){ aw.parts[i] = rows[i]; better = true; }
+  }
+  if(!better) return false;
+  now = batBandIdx(aw.parts);
+  if(now < was){ return false; }        /* cannot happen while rows only improve */
+  aw.band = now;
+  aw.up = (aw.up || 0) + 1;
+  store(); save();
+  return now > was;
+}
+
 /* Earned at some point, which is what the wall and the certificate ask.
    Deliberately NOT "earns it now": the two differ exactly when the skill has
    grown, and that difference is the whole point of storing it. */
@@ -9462,7 +9635,7 @@ function batEarn(dom){
      (DX_KEEP) and a certificate must not become unprintable because its
      evidence aged out. */
   st.awards.push({ dom:dom, at:Math.floor(Date.now()/1000), who:who,
-                   app:VER, bank:BANK_REV, parts:rows });
+                   app:VER, bank:BANK_REV, parts:rows, band:batBandIdx(rows) });
   save(st);
   return batAward(dom);
 }
@@ -10065,8 +10238,18 @@ function dxAfterNote(sit){
   var dom = sit.skill, stages = batStages(dom), nxt = (sit.stage || 0) + 1,
       left = batUnasked(dom);
   if(sit.pass && nxt < stages.length) return "";
-  if(sit.pass && (batHeld(dom) || batAllPassed(dom)))
-    return "You have mastered every part of " + dxDomainName(dom).toLowerCase() + ".";
+  if(sit.pass && (batHeld(dom) || batAllPassed(dom))){
+    var awn = batAward(dom),
+        bn = awn ? batBandName(typeof awn.band === "number" ? awn.band : batBandIdx(awn.parts)) : "";
+    /* A band that went up is the thing the pupil came back for, so it is said
+       first and in their words. A re-sit that did not raise it is not a
+       failure and is not reported as one: the certificate they hold is
+       untouched, which is the whole point of a band that cannot fall. */
+    if(sit.bandUp && bn)
+      return "Your certificate has gone up to " + bn + ".";
+    return "You have mastered every part of " + dxDomainName(dom).toLowerCase() + "." +
+           (bn ? " Your certificate is at " + bn + "." : "");
+  }
   /* A skill blocked by a cell that cannot evidence mastery. The pupil is told
      plainly that the certificate is not coming and that it is not about them,
      because the alternative is a pupil who carries every part and is left
@@ -10402,7 +10585,20 @@ function batCertBody(dom){
   }
   nth = batCertNth(dom);
   rank = batRank(nth);
-  h = '<div class="cfr">';
+  /* THE BAND (v1.9.36, SPEC 159). Read from the award where it was stored at
+     issue, and computed from the frozen rows for an award written before this
+     version existed, so no pupil's certificate is bandless. */
+  var bi = (aw && typeof aw.band === "number") ? aw.band : batBandIdx(rows),
+      tot = batTotal(rows);
+  h = '<div class="cfr cfr-' + batBandKey(bi) + '">';
+  /* THE ORNAMENT IS DRAWN BY THE FRAME, NOT BY MARKUP. The band changes one
+     class and the stylesheet does the rest, so the document's STRUCTURE is
+     identical at every band: same heading, same sentence, same table, same
+     footnote. That is the half of v0.98's ruling that survives banding --
+     the claim is constant and the context around it grows -- and it is also
+     what keeps four bands from becoming four documents to maintain. */
+  h += '<span class="corn corn-tl"></span><span class="corn corn-tr"></span>' +
+       '<span class="corn corn-bl"></span><span class="corn corn-br"></span>';
   /* The logo, which the app already carries once as base64 and which the
      downloaded copy therefore gets for nothing. It is the only image on the
      page and it is the first thing on it. */
@@ -10412,6 +10608,12 @@ function batCertBody(dom){
   h += '<p class="cwho">' + esc(who || "(no name given)") + '</p>';
   h += '<p class="csub">has demonstrated mastery of every part of<br><b>' +
        esc(dxDomainTitle(dom)) + '</b><br>on ' + esc(dxWhen(last)) + '</p>';
+  /* THE SEAL. The band and the number it comes from, together, because a grade
+     printed without the evidence behind it is the thing this project refused
+     to do in the first place. */
+  h += '<div class="cseal"><span class="cseal-k">Awarded at</span>' +
+       '<b class="cseal-n">' + esc(batBandName(bi)) + '</b>' +
+       '<span class="cseal-p">' + Math.round(tot.p * 100) + '%</span></div>';
   h += '<table class="cert"><thead><tr><th scope="col">Part</th>' +
        '<th scope="col">What it covered</th><th scope="col">Score</th>' +
        '<th scope="col">Mastered on</th></tr></thead><tbody>';
@@ -10565,6 +10767,7 @@ function batWallRows(){
       more = nxt < stages || batUnasked(d.id).length > 0;
       out.push({ dom:d.id, state:"done", at:held.at, parts:stages,
                  nth:batCertNth(d.id), more:more,
+                 band:(typeof held.band === "number" ? held.band : batBandIdx(held.parts)),
                  next:(nxt < stages ? nxt : -1) });
       continue;
     }
@@ -10633,8 +10836,18 @@ function batWallBody(){
     r = rows[i];
     nm = esc(dxDomainTitle(r.dom));
     if(r.state === "done"){
-      sub = 'Mastered ' + esc(dxWhen(r.at)) +
+      /* THE BAND, AND THE ONE ABOVE IT (v1.9.36). A ladder a pupil cannot
+         see the next rung of is a ladder that recruits nobody, which is the
+         same reasoning that made the EMPTY slots on this wall do the work. A
+         band never falls, so offering the re-sit can never cost them
+         anything, and the line says so. */
+      sub = '<b class="wl-band">' + esc(batBandName(r.band)) + '</b> &middot; mastered ' +
+            esc(dxWhen(r.at)) +
             (r.nth ? ' &middot; your ' + esc(batOrdinal(r.nth)) + ' certificate' : '') +
+            (r.band < BAT_BANDS.length - 1
+               ? '<br>Sit it again to try for <b>' + esc(batBandName(r.band + 1)) +
+                 '</b>. Your band can go up and never down.'
+               : '<br>The highest band there is.') +
             (r.more ? '<br>There is new ground in this one since you earned it.' : '');
       act = 'batCert(\'' + r.dom + '\', \'wall\')'; lbl = 'See the certificate';
     } else if(r.state === "blocked"){
