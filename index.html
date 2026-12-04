@@ -2100,7 +2100,7 @@ details.aa-theory summary{cursor:pointer;font-weight:700}
   <h2>Your record</h2>
   <p class="pl" style="margin-top:-4px">Every skill, and how far you have got in it.</p>
   <div id="batWallBody"></div>
-  <p class="wl-note">New activities are added over time, so a skill you have mastered can
+  <p class="wl-note">New activities are added over time, so a skill you have passed can
      grow new ground to cover. Nothing you have earned is ever taken away.</p>
   <p class="wl-note wl-dev">This record is kept on this device. If you use a different
      phone or computer, it will have a record of its own.</p>
@@ -7600,7 +7600,7 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.36", BANK_REV = 77;
+var APP = "wcc", VER = "v1.9.37", BANK_REV = 77;
 /* v1.9.34 DOES bump it, to 77, the pruner's case again and larger: thirty-six
    sentences leave practice for the register (twelve more for *Click the word*,
    twenty-four for *Click all the words*), and a registered item is lifted out
@@ -9445,6 +9445,56 @@ function batPlan(dom, stage){
 /* A skill's own intro, reached from that skill's screen. There is no card
    on the front page any more, because "which skill?" is the question the
    pupil has already answered by the time they are standing here. */
+/* ------------------------------------- THE DAILY CAP (v1.9.36, SPEC 160)
+
+   Michael, 2026-12-04: "Another thing we could do is limit the certification
+   attempts to two per category per day?"
+
+   It is the other half of the answer-key fix. Blinding the sitting stops a
+   pupil reading the answers off the screen; the cap is what stops the slower
+   version of the same thing, which is sitting the same part until the right
+   combination comes up. A band that can be ground out is a band that says
+   nothing about the pupil.
+
+   THREE DECISIONS, and the first two are the ones that stop it doing harm.
+
+   PER PART, NOT PER SKILL. A skill is sat in parts of up to BAT_STAGE cells,
+   and word classes has two parts today. A per-skill cap would mean a pupil who
+   sat part one twice could not start part two until tomorrow, so the cap would
+   be punishing the pupil who is working through the skill rather than the one
+   gaming it. Per part, a pupil can carry a whole skill in an afternoon and
+   still cannot grind any one part of it.
+
+   COMPLETED SITTINGS ONLY. `batDone` already filters to finished sittings with
+   rows, so a pupil whose browser closed, whose laptop slept, or who pressed
+   Menu by accident has not spent an attempt. An abandoned sitting is not a
+   result anywhere else in this app (v0.60) and it is not an attempt here.
+
+   THE DAY IS THE DEVICE'S DAY. There is no server, so the device clock is the
+   authority and a pupil who changes it can have another go. That is accepted
+   rather than overlooked: the cap is a brake on grinding, not a lock, and the
+   honest version of a limit you cannot enforce is one that does not pretend
+   to. When accounts arrive the count moves with the record and the question
+   settles itself. */
+var BAT_TRIES = 2;
+
+/* The device's calendar day. Deliberately local rather than UTC: a cap that
+   resets at 7am in Phuket is a cap that resets in the middle of period two. */
+function batDayKey(sec){
+  var d = new Date((sec || 0) * 1000);
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+
+function batTriesToday(dom, stage){
+  var sits = batDone(dom), today = batDayKey(Math.floor(Date.now() / 1000)), i, n = 0;
+  for(i=0;i<sits.length;i++)
+    if((sits[i].stage || 0) === stage && batDayKey(sits[i].at) === today) n++;
+  return n;
+}
+function batTriesLeft(dom, stage){
+  return Math.max(0, BAT_TRIES - batTriesToday(dom, stage));
+}
+
 function batOpen(dom, stage){
   var d = domainById(dom), stages = batStages(dom), plan, names;
   if(!d || !stages.length) return;
@@ -9463,16 +9513,33 @@ function batOpen(dom, stage){
       esc(dxList(names)) + ".</li>" +
     "<li>" + plan.length + " questions. No timer and no score while you work.</li>" +
     "<li>You will <b>not be told</b> whether an answer was right until the end.</li>" +
-    "<li>Master every activity in this part and the next part opens. " +
+    "<li>Pass every activity in this part and the next part opens. " +
       "You can sit any part again.</li>";
-  el("batPrev").textContent = batStagePassed(dom, stage)
-    ? "You have already mastered this part. Sitting it again replaces what it says."
-    : "";
+  /* THE CAP IS SHOWN BEFORE THE QUESTIONS, NOT AFTER THEM. A pupil who sits
+     ten minutes of a part and is then told it did not count has been wasted,
+     which is worse than not being allowed to start. */
+  var left = batTriesLeft(dom, stage), go1 = el("batGo");
+  go1.disabled = left <= 0;
+  go1.textContent = left > 0 ? "Start" : "Not until tomorrow";
+  el("batPrev").textContent =
+    left <= 0
+      ? "You have had your " + BAT_TRIES + " goes at this part today. It opens again " +
+        "tomorrow. Practise is always open and nothing there counts against this."
+      : (batStagePassed(dom, stage)
+          ? "You have already passed this part. Sitting it again can raise your band " +
+            "and can never lower it. " + left + (left === 1 ? " go" : " goes") + " left today."
+          : (left < BAT_TRIES
+              ? left + (left === 1 ? " go" : " goes") + " left at this part today."
+              : ""));
   go("batStartS");
 }
 
 function batBegin(){
   if(!DX.dom) return;
+  /* Checked again here rather than trusted to the disabled button: the button
+     is the courtesy and this is the rule, and a rule enforced only by a
+     property of a DOM node is a rule anybody can turn off (v0.25). */
+  if(batTriesLeft(DX.dom, DX.stage) <= 0) return;
   DX.sit = dxSitting("-", DX.dom);
   DX.sit.stage = DX.stage;
   DX.sit.stages = batStages(DX.dom).length;
@@ -10086,7 +10153,7 @@ function dxReportBody(sit){
      to do, in one line each, and everything that was explaining itself has
      gone. */
   if(sit.pass)
-    h += '<p class="lead ok">You have mastered this part.</p>';
+    h += '<p class="lead ok">You have passed this part.</p>';
   else if(weak.length){
     names = [];
     for(i=0;i<weak.length && i<3;i++) names.push(dxCellName(weak[i]));
@@ -10247,7 +10314,7 @@ function dxAfterNote(sit){
        untouched, which is the whole point of a band that cannot fall. */
     if(sit.bandUp && bn)
       return "Your certificate has gone up to " + bn + ".";
-    return "You have mastered every part of " + dxDomainName(dom).toLowerCase() + "." +
+    return "You have passed every part of " + dxDomainName(dom).toLowerCase() + "." +
            (bn ? " Your certificate is at " + bn + "." : "");
   }
   /* A skill blocked by a cell that cannot evidence mastery. The pupil is told
@@ -10604,9 +10671,9 @@ function batCertBody(dom){
      page and it is the first thing on it. */
   h += '<img class="cmark" alt="" src="' + LOGOSM + '">';
   h += '<p class="ceye">Word Class Commando</p>';
-  h += '<h1>Certificate of Mastery</h1>';
+  h += '<h1>Certificate of Competence</h1>';
   h += '<p class="cwho">' + esc(who || "(no name given)") + '</p>';
-  h += '<p class="csub">has demonstrated mastery of every part of<br><b>' +
+  h += '<p class="csub">has demonstrated competence in every part of<br><b>' +
        esc(dxDomainTitle(dom)) + '</b><br>on ' + esc(dxWhen(last)) + '</p>';
   /* THE SEAL. The band and the number it comes from, together, because a grade
      printed without the evidence behind it is the thing this project refused
@@ -10616,16 +10683,16 @@ function batCertBody(dom){
        '<span class="cseal-p">' + Math.round(tot.p * 100) + '%</span></div>';
   h += '<table class="cert"><thead><tr><th scope="col">Part</th>' +
        '<th scope="col">What it covered</th><th scope="col">Score</th>' +
-       '<th scope="col">Mastered on</th></tr></thead><tbody>';
+       '<th scope="col">Passed on</th></tr></thead><tbody>';
   for(i=0;i<rows.length;i++)
     h += '<tr><th scope="row">Part ' + rows[i].part + '</th>' +
          '<td data-l="What it covered">' + esc(rows[i].what) + '</td>' +
          '<td data-l="Score">' + rows[i].r + ' of ' + rows[i].n + '</td>' +
-         '<td data-l="Mastered on">' + esc(dxWhen(rows[i].at)) + '</td></tr>';
+         '<td data-l="Passed on">' + esc(dxWhen(rows[i].at)) + '</td></tr>';
   h += '</tbody></table>';
   h += '<p class="cfoot">' + tr + ' of ' + tn + ' questions answered correctly across ' +
        rows.length + (rows.length === 1 ? ' part' : ' parts') +
-       '. Every part was mastered at ' + Math.round(BAT_PASS * 100) +
+       '. Every part was passed at ' + Math.round(BAT_PASS * 100) +
        '% or better in every activity it covered.</p>';
   /* THE COLLECTION, which is about the collection and not about this skill.
      The certificate itself is identical in form for everybody who earns it:
@@ -10808,8 +10875,8 @@ function batWallBody(){
   h += '<div class="wl-rank">' +
        (earned ? '<p class="wl-rk">' + esc(rank) + '</p>' : '<p class="wl-rk wl-rk0">Recruit</p>') +
        '<p class="wl-sum">' +
-       (earned ? earned + ' of ' + rows.length + ' skills mastered'
-               : 'No skills mastered yet. The first certificate makes you a Recruit.') +
+       (earned ? earned + ' of ' + rows.length + ' skills passed'
+               : 'No skills passed yet. The first certificate makes you a Recruit.') +
        '</p>';
   /* THE LINE THAT LOOKS AHEAD, and it must not promise what the app cannot
      give. Two of the six skills have no held-out questions at all today, so
@@ -10841,7 +10908,7 @@ function batWallBody(){
          same reasoning that made the EMPTY slots on this wall do the work. A
          band never falls, so offering the re-sit can never cost them
          anything, and the line says so. */
-      sub = '<b class="wl-band">' + esc(batBandName(r.band)) + '</b> &middot; mastered ' +
+      sub = '<b class="wl-band">' + esc(batBandName(r.band)) + '</b> &middot; passed ' +
             esc(dxWhen(r.at)) +
             (r.nth ? ' &middot; your ' + esc(batOrdinal(r.nth)) + ' certificate' : '') +
             (r.band < BAT_BANDS.length - 1
@@ -10894,7 +10961,7 @@ function batWallStrip(){
          '<span class="wl-strip-n">Your record</span>' +
          '<span class="wl-strip-d">' +
          (earned ? esc(batRank(earned)) + ' &middot; ' + earned + ' of ' + rows.length +
-                   ' skills mastered'
+                   ' skills passed'
                  : 'No certificates yet. ' + live +
                    (live === 1 ? ' skill is' : ' skills are') + ' ready to be checked.') +
          '</span></button>';
@@ -13884,7 +13951,7 @@ function openDomain(id){
                                   : bc.length + ' different parts of this skill');
     if(wr && wr.state === "done"){
       aTitle = 'Your certificate';
-      aWhy = 'You have mastered every part of this skill and the certificate is yours to ' +
+      aWhy = 'You have passed every part of this skill and the certificate is yours to ' +
              'keep. Nothing you have earned is ever taken away.' +
              (wr.more ? ' There is new ground in this one since you earned it.' : '');
       aLbl = 'See your certificate';
@@ -13913,7 +13980,7 @@ function openDomain(id){
            '</div>';
     } else {
       h += '<div class="group assess-group"><h3>Earn your certificate</h3>' +
-           '<p class="why">Master every part of this skill and you earn the <b>' +
+           '<p class="why">Pass every part of this skill and you earn the <b>' +
            esc(dxDomainTitle(id)) + '</b> certificate, which you can print or save. ' +
            'About ten minutes of questions across ' + spread +
            ', with no score and nothing marked until the end. The report at the end ' +
@@ -13926,7 +13993,7 @@ function openDomain(id){
                                       : 'Start') +
            '<span class="sub">' +
            (wr && wr.state === "part"
-              ? wr.done + ' of ' + wr.parts + ' parts mastered so far'
+              ? wr.done + ' of ' + wr.parts + ' parts passed so far'
               : 'Not a game and not marked against anybody else') +
            '</span></button></div>';
     }
