@@ -435,6 +435,19 @@ body.dx:not(.dxmark) .cgap.g-ok, body.dx:not(.dxmark) .cgap.g-bad{
 #batCert .cfr-mastery .cseal-n{font-size:1.95rem;letter-spacing:.2em}
 #batCert .cseal-p{display:block;font-size:.7rem;color:#6a6448;
   letter-spacing:.06em}
+
+/* The backup code block on the record screen (v1.9.38). Plain, because it is
+   plumbing rather than reward, and it must not compete with the wall above
+   it. The textarea is a `codein` so it inherits the typing box the splash
+   already uses for lesson codes. */
+.wl-move{margin:1.6em auto 0;padding-top:1.1em;border-top:1px solid var(--line);
+  max-width:34em;text-align:left}
+.wl-mv-h{margin:0 0 .35em;font-size:1rem}
+.wl-mv-p{margin:.35em 0 .8em;font-size:.86rem;line-height:1.55}
+.wl-mv-l{display:block;margin:1.1em 0 .35em;font-size:.86rem;font-weight:bold}
+.wl-mv-t{width:100%;min-height:52px;resize:vertical;font-family:inherit;
+  word-break:break-all}
+.wl-move .go{margin:.2em 0}
 /* The app's mark is drawn light, because every other place it appears is on
    the near-black chrome. On cream it disappears, so it is flattened to a
    silhouette here rather than carried as a second embedded image. It also
@@ -1006,8 +1019,14 @@ details.aa-theory summary{cursor:pointer;font-weight:700}
 .wl-nm{margin:0;font-size:1rem;font-weight:650}
 .wl-done .wl-nm{color:var(--brass)}
 .wl-sub{margin:.3em 0 0;color:var(--dim);font-size:.82rem;line-height:1.35}
+/* 44px, invariant 6 (v1.9.38). These shipped at 30 to 32px because the width
+   gate's screen list was hand-written and never contained the record screen,
+   so the one page in the app whose whole job is to be pressed had never been
+   measured. The gate reads the app's own screen registry now. */
 .wl-go{margin-top:10px;background:var(--brass);color:#1b2430;border:0;
-  border-radius:8px;padding:7px 14px;font:inherit;font-size:.86rem;font-weight:650}
+  border-radius:8px;padding:0 16px;min-height:44px;display:inline-flex;
+  align-items:center;justify-content:center;font:inherit;font-size:.86rem;
+  font-weight:650}
 .wl-go:hover{filter:brightness(1.08)}
 /* Brass is reserved for a certificate. Every other button on this page is an
    invitation to sit something, which is not the same act and must not look
@@ -2103,7 +2122,13 @@ details.aa-theory summary{cursor:pointer;font-weight:700}
   <p class="wl-note">New activities are added over time, so a skill you have passed can
      grow new ground to cover. Nothing you have earned is ever taken away.</p>
   <p class="wl-note wl-dev">This record is kept on this device. If you use a different
-     phone or computer, it will have a record of its own.</p>
+     phone or computer, it will have a record of its own, and the backup code below is how
+     you move your certificates between them.</p>
+  <!-- THE BACKUP CODE (v1.9.38, SPEC 161). A pupil lost a certificate by
+       changing computer, and until there are accounts a string the pupil
+       carries is the only thing that travels. It lives HERE, on the record
+       screen, because the record is its subject. -->
+  <div class="wl-move" id="batWallMove"></div>
 </section>
 
 <!-- THE CERTIFICATE. One skill, every part of it carried. There is no route
@@ -7600,7 +7625,7 @@ var STAMPMETA = {"fmt":1,"skip":["id","dx"],"strict":["secure","challenge"]};
 /* BANK_REV bumps when the banks change, and bumping it for a code change makes
    every pupil's record run the pruner for nothing. 44 at v0.78: twenty-eight items
    move from the end-mark chip to the boundary chip. */
-var APP = "wcc", VER = "v1.9.37", BANK_REV = 77;
+var APP = "wcc", VER = "v1.9.38", BANK_REV = 77;
 /* v1.9.34 DOES bump it, to 77, the pruner's case again and larger: thirty-six
    sentences leave practice for the register (twelve more for *Click the word*,
    twenty-four for *Click all the words*), and a registered item is lifted out
@@ -10780,6 +10805,148 @@ function batCertSave(){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
 }
 
+/* ================================================================
+   THE BACKUP CODE (v1.9.38, SPEC 161)
+
+   A pupil in December 2026: "I got a certificate but then I lost it."
+
+   Nothing in the app had deleted it, and `storetest` proves that. The record
+   lives in ONE browser on ONE machine, so a pupil who sits a battery on a
+   school laptop and looks for the certificate at home has two records and
+   finds the empty one. Until there are accounts, the only cure is to let the
+   record travel, and the only thing that travels without a server is a string
+   the pupil carries themselves.
+
+   WHAT IT CARRIES. The awards and nothing else. Not `seen`, not `revisit`,
+   not the sittings: those are large, they are private to a device, and losing
+   them costs a pupil nothing they would notice. An AWARD is the one thing in
+   the record that is a claim the app has already made to a child, so it is
+   the one thing worth carrying.
+
+   RESTORING IS A MERGE, NEVER A REPLACE. SPEC 113.4a: nothing earned is ever
+   revoked. A code adds certificates the device does not have and raises bands
+   it has at a lower one; it can never remove an award, lower a band, or
+   replace better evidence with worse. A pupil who earned something at home and
+   then restores last term's school code keeps both.
+
+   AND THE NAME TRAVELS WITH THE AWARD, which is the part that makes this safe
+   to hand to a class. A code can be shared, and in a school one will be. But
+   `who` is frozen on the award at issue and the certificate prints it, so a
+   pupil who restores somebody else's code gets a document with somebody
+   else's name across the middle of it. The honest control over a claim nobody
+   can verify offline is to make the claim say whose it is.
+
+   This is not proof and the app does not pretend it is. A certificate has
+   never been unforgeable here -- anybody who can open devtools can write an
+   award into storage -- and a backup code does not change that. What makes
+   the document trustworthy is the teacher; what will make it verifiable is
+   the server this design does not need and does not block. */
+var BAT_CODE_TAG = "WCC1";
+
+function _b64e(s){
+  return btoa(encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,
+    function(m, p){ return String.fromCharCode(parseInt(p, 16)); }))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function _b64d(s){
+  s = String(s).replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  return decodeURIComponent(Array.prototype.map.call(atob(s), function(c){
+    return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2); }).join(""));
+}
+/* Enough to catch a paste that lost its tail, which is the realistic failure
+   when a pupil copies out of a chat window. It is not a signature and is not
+   described as one anywhere a pupil or a teacher reads. */
+function _ck(s){
+  var i, n = 0;
+  for(i=0;i<s.length;i++) n = (n * 31 + s.charCodeAt(i)) % 1296;
+  return ("0" + n.toString(36)).slice(-2);
+}
+
+function batCodeMake(){
+  var st = store(), aw = (st.awards || []);
+  if(!aw.length) return "";
+  var body = _b64e(JSON.stringify({ v:1, who:st.name || "", aw:aw }));
+  return BAT_CODE_TAG + "-" + body + "-" + _ck(body);
+}
+
+/* Returns {aw, who} or {err} with a message a pupil can act on. */
+function batCodeRead(txt){
+  var s = String(txt || "").replace(/\s+/g, "");
+  if(!s) return { err:"Paste the code into the box first." };
+  var parts = s.split("-");
+  if(parts[0].toUpperCase() !== BAT_CODE_TAG)
+    return { err:"That does not look like a Word Class Commando code. It should start with " +
+                 BAT_CODE_TAG + "." };
+  /* It IS one of ours and it is the wrong shape, which in practice means a
+     paste that lost its tail. Telling that pupil it is not a Word Class
+     Commando code sends them looking for the wrong thing. */
+  if(parts.length < 3)
+    return { err:"That code is incomplete. Copy the whole thing, from " + BAT_CODE_TAG +
+                 " to the very end, and paste it again." };
+  var ck = parts.pop(), body = parts.slice(1).join("-");
+  if(_ck(body) !== ck.toLowerCase())
+    return { err:"That code is incomplete. Copy the whole thing, from " + BAT_CODE_TAG +
+                 " to the very end, and paste it again." };
+  var obj;
+  try { obj = JSON.parse(_b64d(body)); }
+  catch(e){ return { err:"That code could not be read. Copy it again from the other computer." }; }
+  if(!obj || !Array.isArray(obj.aw) || !obj.aw.length)
+    return { err:"That code has no certificates in it." };
+  return { aw:obj.aw, who:obj.who || "" };
+}
+
+/* THE MERGE. Every branch here either adds something or leaves it alone.
+   There is deliberately no path that removes an award, lowers a band or
+   replaces evidence with worse evidence, because the rule it serves is not a
+   preference (SPEC 113.4a). */
+function batCodeRestore(txt){
+  var read = batCodeRead(txt);
+  if(read.err) return read;
+  var st = store(), i, j, inc, cur, added = 0, raised = 0, same = 0, names = {};
+  if(!Array.isArray(st.awards)) st.awards = [];
+  for(i=0;i<read.aw.length;i++){
+    inc = read.aw[i];
+    if(!inc || !inc.dom || !Array.isArray(inc.parts)) continue;
+    if(inc.who) names[inc.who] = 1;
+    cur = batAward(inc.dom);
+    if(!cur){ st.awards.push(inc); added++; continue; }
+    /* The skill was re-cut between the two devices, so the rows cannot be
+       matched part by part. Keep whichever award claims more, whole, rather
+       than stitching two shapes together and printing a table that describes
+       neither (v1.0: where a stored record points at a position in a derived
+       list, it has to carry what that position contained). */
+    if(cur.parts.length !== inc.parts.length){
+      if(batBandIdx(inc.parts) > batBandIdx(cur.parts)){
+        for(j=0;j<st.awards.length;j++)
+          if(st.awards[j] === cur) st.awards[j] = inc;
+        raised++;
+      } else same++;
+      continue;
+    }
+    var was = batBandIdx(cur.parts), moved = false;
+    for(j=0;j<inc.parts.length;j++){
+      if(!inc.parts[j] || !inc.parts[j].n || !cur.parts[j] || !cur.parts[j].n) continue;
+      if(inc.parts[j].r / inc.parts[j].n > cur.parts[j].r / cur.parts[j].n){
+        cur.parts[j] = inc.parts[j]; moved = true;
+      }
+    }
+    /* The earlier claim stands: the date on the document is the day the skill
+       was first mastered, on whichever device that happened. */
+    if(inc.at && (!cur.at || inc.at < cur.at)) cur.at = inc.at;
+    cur.band = Math.max(typeof cur.band === "number" ? cur.band : 0,
+                        batBandIdx(cur.parts),
+                        typeof inc.band === "number" ? inc.band : 0);
+    if(moved && batBandIdx(cur.parts) > was) raised++;
+    else if(moved) raised++;
+    else same++;
+  }
+  save();
+  var who = [];
+  for(var k in names) who.push(k);
+  return { added:added, raised:raised, same:same, who:who };
+}
+
 /* ====================================================================
    THE WALL (v0.99, SPEC 113.4a)
 
@@ -10967,6 +11134,67 @@ function batWallStrip(){
          '</span></button>';
 }
 
+/* The two controls, and the note that makes them honest. Painted by
+   `paintWall` with the rest of the screen, because whether there is anything
+   to back up changes every time a certificate is earned. */
+function batCodeBody(){
+  var has = (store().awards || []).length;
+  return '<h3 class="wl-mv-h">Moving to another computer?</h3>' +
+    '<p class="wl-mv-p">This record is kept in this browser. A backup code carries your ' +
+    'certificates to another phone or computer: copy it, send it to yourself, then paste ' +
+    'it in there.</p>' +
+    (has
+      ? '<button class="go alt" onclick="batCodeCopy()">Copy my backup code</button>'
+      : '<p class="wl-mv-p dim">You will have a code here once you have earned a certificate.</p>') +
+    '<label class="wl-mv-l" for="wlCode">Got a code from another computer?</label>' +
+    '<textarea id="wlCode" class="codein wl-mv-t" rows="2" autocomplete="off" ' +
+      'placeholder="Paste the code here"></textarea>' +
+    '<button class="go alt" onclick="batCodeIn()">Add the certificates</button>' +
+    '<p class="wl-mv-p" id="wlCodeNote" role="status"></p>' +
+    '<p class="wl-mv-p dim">A code can only ADD certificates. It can never take one away ' +
+    'or lower a band. Each certificate keeps the name it was earned under, so a code from ' +
+    'somebody else prints their name and not yours.</p>';
+}
+
+function batCodeCopy(){
+  var code = batCodeMake(), note = el("wlCodeNote");
+  if(!code){ if(note) note.textContent = "There is nothing to back up yet."; return; }
+  var done = function(ok){
+    if(!note) return;
+    note.textContent = ok
+      ? "Copied. Send it to yourself, then paste it into the box on the other computer."
+      : "Could not copy it automatically. The code is in the box below: select it all and copy it.";
+    if(!ok){ var t = el("wlCode"); if(t){ t.value = code; t.focus(); t.select(); } }
+  };
+  /* The clipboard is refused in plenty of school setups, so the fallback is
+     not an error path, it is the other half of the feature (v0.72's lesson
+     about the code box: a route a pupil cannot take is a route they do not
+     have). */
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(code).then(function(){ done(true); },
+                                               function(){ done(false); });
+    else done(false);
+  }catch(e){ done(false); }
+}
+
+function batCodeIn(){
+  var box = el("wlCode"), note = el("wlCodeNote");
+  var res = batCodeRestore(box ? box.value : "");
+  if(res.err){ if(note) note.textContent = res.err; return; }
+  var bits = [];
+  if(res.added) bits.push(res.added + (res.added === 1 ? " certificate added" : " certificates added"));
+  if(res.raised) bits.push(res.raised + (res.raised === 1 ? " one raised" : " raised"));
+  if(!bits.length) bits.push("nothing new in that code, so nothing changed");
+  if(note)
+    note.textContent = bits.join(", ") + "." +
+      (res.who && res.who.length
+         ? " Earned by " + res.who.join(" and ") + ", and that is the name they will print."
+         : "");
+  if(box) box.value = "";
+  el("batWallBody").innerHTML = batWallBody();
+}
+
 function batWall(){
   el("batWallBody").innerHTML = batWallBody();
   go("batWallS");
@@ -10979,7 +11207,10 @@ function batWall(){
 function paintWall(id){
   var s = el("wallStrip");
   if(s && id === "splash") s.innerHTML = batWallStrip();
-  if(id === "batWallS") el("batWallBody").innerHTML = batWallBody();
+  if(id === "batWallS"){
+    el("batWallBody").innerHTML = batWallBody();
+    el("batWallMove").innerHTML = batCodeBody();
+  }
 }
 
 
